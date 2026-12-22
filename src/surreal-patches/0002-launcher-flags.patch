@@ -136,9 +136,8 @@ index 3b059e5c..e54b58f8 100644
 +	SwitchStartupLog("OK exit");
  	return 0;
  }
-
 diff --git a/SurrealEngine/LauncherSettings.cpp b/SurrealEngine/LauncherSettings.cpp
-index eb422f5d..25f4f9c7 100644
+index eb422f5d..90180ba6 100644
 --- a/SurrealEngine/LauncherSettings.cpp
 +++ b/SurrealEngine/LauncherSettings.cpp
 @@ -3,10 +3,23 @@
@@ -165,7 +164,24 @@ index eb422f5d..25f4f9c7 100644
  	return settings;
  }
  
-@@ -127,4 +140,5 @@ void LauncherSettings::Save()
+@@ -70,6 +83,16 @@ LauncherSettings::LauncherSettings()
+ 	catch (...)
+ 	{
+ 	}
++
++#if defined(FLIPENDO_SWITCH2)
++	if (Games.SearchList.empty())
++	{
++		Games.SearchList.push_back("sdmc:/switch/flipendo/games/HP");
++		if (Games.LastSelected < 0)
++			Games.LastSelected = 0;
++		Save();
++	}
++#endif
+ }
+ 
+ void LauncherSettings::Save()
+@@ -127,4 +150,5 @@ void LauncherSettings::Save()
  	const std::string filename = GetSettingsFilename();
  	Directory::create(fs::path(filename).parent_path().string());
  	File::write_all_text(filename, settings.to_json(true));

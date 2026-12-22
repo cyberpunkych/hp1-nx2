@@ -12,7 +12,7 @@ A GitHub release for this port should contain only:
 
 | File | Purpose |
 | --- | --- |
-| `Flipendo-Switch2.nro` | Playable homebrew binary. SHA-256 `9d3a193a0ccd00b0ef67eb90f0bd39e356582541dbf038a506150642c03748b2` (26557743 bytes). Romfs inside the NRO holds original SurrealEngine UI resources (`SurrealEngine.pk3` and Noto fonts) and the copyright splash, not game data. |
+| `Flipendo-Switch2.nro` | Playable homebrew binary. SHA-256 `24e6495ce668ba59e27d9db92a028b31ad148926d0cebf738a6df29b82518202` (26561839 bytes). Romfs inside the NRO holds original SurrealEngine UI resources (`SurrealEngine.pk3` and Noto fonts) and the copyright splash, not game data. |
 | `SHA256SUMS` | Checksum of that NRO. |
 | `README.md` | These instructions. |
 
@@ -47,7 +47,13 @@ The engine looks up the folder from `Games.SearchList` in:
 sdmc:/switch/flipendo/SurrealEngine/Settings.json
 ```
 
-Create that file if it is missing. A working example is in [`tools/switch2/Settings.json.example`](tools/switch2/Settings.json.example):
+If that file is missing, or `SearchList` is empty, the Switch 2 NRO uses exactly:
+
+```json
+"SearchList": ["sdmc:/switch/flipendo/games/HP"]
+```
+
+A working example is in [`tools/switch2/Settings.json.example`](tools/switch2/Settings.json.example):
 
 ```json
 {
@@ -71,7 +77,7 @@ Create that file if it is missing. A working example is in [`tools/switch2/Setti
 }
 ```
 
-The Switch Folders tab cannot add a path, so `SearchList` has to be set in that file.
+The Switch Folders tab cannot add a path. Leave `SearchList` empty, or omit `Settings.json`, and the NRO uses the HP folder above. A non-empty `SearchList` is used as written.
 
 Chamber of Secrets (HP2, 2002) uses the same engine. This Switch 2 NRO was exercised on HP1.
 
@@ -83,14 +89,14 @@ Saves for the HP1 folder above are written under `sdmc:/switch/flipendo/games/HP
 
 1. Copy `Flipendo-Switch2.nro` to the SD card, for example `sdmc:/switch/Flipendo-Switch2.nro`.
 2. Copy your game files to `sdmc:/switch/flipendo/games/HP/` as above.
-3. Write `sdmc:/switch/flipendo/SurrealEngine/Settings.json` with `SearchList` pointing at that folder.
+3. Leave `sdmc:/switch/flipendo/SurrealEngine/Settings.json` absent, or with an empty `SearchList`. The NRO then uses `"SearchList": ["sdmc:/switch/flipendo/games/HP"]`.
 4. Keep `sdmc:/switch/flipendo/` writable. The NRO already embeds `SurrealEngine.pk3` and Noto fonts in romfs.
 5. Launch the NRO from the homebrew menu.
 6. Confirm the file hash before copying:
 
 ```sh
 sha256sum Flipendo-Switch2.nro
-# 9d3a193a0ccd00b0ef67eb90f0bd39e356582541dbf038a506150642c03748b2
+# 24e6495ce668ba59e27d9db92a028b31ad148926d0cebf738a6df29b82518202
 ```
 
 Controls used on this port:

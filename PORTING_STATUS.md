@@ -1,7 +1,7 @@
 # Flipendo Switch 2 — porting status
 
 **Updated:** 2026-12-23 Europe/Moscow  
-**Verdict:** Playable HP1 NRO SHA-256 `9d3a193a0ccd00b0ef67eb90f0bd39e356582541dbf038a506150642c03748b2`. HP1/HP2 detection accepts `HP.exe` / `Game.exe` without matching a checksum. The release NRO has no NX2 Capture, shows an English copyright splash, and embeds an original NRO icon.
+**Verdict:** Playable HP1 NRO SHA-256 `24e6495ce668ba59e27d9db92a028b31ad148926d0cebf738a6df29b82518202`. If `Settings.json` is missing or `SearchList` is empty, the NRO uses `"SearchList": ["sdmc:/switch/flipendo/games/HP"]`. HP1/HP2 detection accepts `HP.exe` / `Game.exe` without matching a checksum. The release NRO has no NX2 Capture, shows an English copyright splash, and embeds an original NRO icon.
 
 The published NRO keeps:
 
@@ -9,7 +9,7 @@ The published NRO keeps:
 - authored live particles on the spell-training pattern
 - ZR-release hitch gate (`SwitchStartupClickTrace()` returns false)
 
-Game files are not in this repository. Users copy their own install to `sdmc:/switch/flipendo/games/HP/` and point `Settings.json` at that folder. See `README.md`.
+Game files are not in this repository. Users copy their own install to `sdmc:/switch/flipendo/games/HP/`. If `Settings.json` is missing or `SearchList` is empty, the NRO uses `"SearchList": ["sdmc:/switch/flipendo/games/HP"]`. See `README.md`.
 
 | Milestone | Status |
 | --- | --- |
