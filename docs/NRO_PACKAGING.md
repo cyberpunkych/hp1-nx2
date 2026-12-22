@@ -18,11 +18,11 @@ The script:
 4. Runs `elf2nro --icon --nacp --romfsdir` with `tools/switch2/release-art/nro-icon.jpg` and checks the `NRO0` magic.
 5. Writes `dist/switch2/` with the NRO, pk3, Noto fonts, `SHA256SUMS`, and `MANIFEST.txt`.
 
-The NRO icon is an original drawing in `tools/switch2/release-art/nro-icon.jpg`. The first frames replace the old magenta clear with the English copyright splash in `tools/switch2/release-art/copyright-splash.bmp`, loaded from `romfs:/copyright-splash.bmp`. Neither file uses purchased game art. Hardware boot is not verified.
+The NRO icon is an original drawing in `tools/switch2/release-art/nro-icon.jpg`. The first frames replace the old magenta clear with the English copyright splash in `tools/switch2/release-art/copyright-splash.bmp`, loaded from `romfs:/copyright-splash.bmp`. The splash shows `Press A to continue` and stays until A is pressed. Neither file uses purchased game art. Hardware boot is not verified.
 
 Standard deploy (`dist/switch2/`) is a rebuild of the first HW sources (`5c83573`). Diagnostic deploy is `dist/switch2-diag/`. See `docs/HW_BLACKSCREEN.md` and `docs/DIAGNOSTIC_NRO.md`. Hardware boot is not verified.
 
-Playable release NRO: `Flipendo-Switch2.nro` 26561839 bytes, SHA-256 `24e6495ce668ba59e27d9db92a028b31ad148926d0cebf738a6df29b82518202`. See the repository `README.md` for SD layout and run steps.
+Playable release NRO: `Flipendo-Switch2.nro` 26561839 bytes, SHA-256 `219a9a0993442eb0801e30364b06aba0fcec59a06f0ab332490faaddd5a276f1`. See the repository `README.md` for SD layout and run steps.
 
 Historical deploy hashes from earlier porting builds:
 

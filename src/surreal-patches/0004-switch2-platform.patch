@@ -99,7 +99,6 @@ index abb6260d..8a55b7d7 100644
  		return buffer;
  	}
  
-
 diff --git a/SurrealGPU/include/surrealgpu/vulkan.h b/SurrealGPU/include/surrealgpu/vulkan.h
 index 03a15f90..6f62f5b8 100644
 --- a/SurrealGPU/include/surrealgpu/vulkan.h
@@ -113,7 +112,6 @@ index 03a15f90..6f62f5b8 100644
  #else
  	#define VK_USE_PLATFORM_XLIB_KHR
  	#define VK_USE_PLATFORM_WAYLAND_KHR
-
 diff --git a/SurrealWidgets/CMakeLists.txt b/SurrealWidgets/CMakeLists.txt
 index 03ecfe9f..d6f0e411 100644
 --- a/SurrealWidgets/CMakeLists.txt
@@ -177,7 +175,6 @@ index 03ecfe9f..d6f0e411 100644
  else()
  	set(SURREALWIDGETS_SOURCES ${SURREALWIDGETS_SOURCES} ${SURREALWIDGETS_UNIX_SOURCES})
  	set(SURREALWIDGETS_SOURCES ${SURREALWIDGETS_SOURCES} ${SURREALWIDGETS_X11_SOURCES})
-
 diff --git a/SurrealWidgets/include/surrealwidgets/switch_startup_log.h b/SurrealWidgets/include/surrealwidgets/switch_startup_log.h
 new file mode 100644
 index 00000000..b569bc0e
@@ -235,7 +232,6 @@ index 00000000..b569bc0e
 +inline bool SwitchPadSpellLearning() { return false; }
 +
 +#endif
-
 diff --git a/SurrealWidgets/include/surrealwidgets/window/window.h b/SurrealWidgets/include/surrealwidgets/window/window.h
 index 074f5025..611105c4 100644
 --- a/SurrealWidgets/include/surrealwidgets/window/window.h
@@ -248,7 +244,6 @@ index 074f5025..611105c4 100644
  
  	static std::unique_ptr<DisplayBackend> TryCreateBackend();
  
-
 diff --git a/SurrealWidgets/src/core/resourcedata_switch.cpp b/SurrealWidgets/src/core/resourcedata_switch.cpp
 new file mode 100644
 index 00000000..1928b5f5
@@ -365,13 +360,12 @@ index 00000000..1928b5f5
 +{
 +	GetLoader() = std::move(instance);
 +}
-
 diff --git a/SurrealWidgets/src/window/switch/switch_bitmap_present.cpp b/SurrealWidgets/src/window/switch/switch_bitmap_present.cpp
 new file mode 100644
-index 00000000..ca08d2e6
+index 00000000..2e815ee7
 --- /dev/null
 +++ b/SurrealWidgets/src/window/switch/switch_bitmap_present.cpp
-@@ -0,0 +1,707 @@
+@@ -0,0 +1,720 @@
 +#include "switch_bitmap_present.h"
 +#include "surrealwidgets/switch_startup_log.h"
 +
@@ -889,11 +883,24 @@ index 00000000..ca08d2e6
 +bool SwitchBitmapPresenter::CopyrightSplashVisible()
 +{
 +	LoadCopyrightSplash();
-+	if (SplashPixels.empty())
++	if (SplashPixels.empty() || SplashDismissed)
 +		return false;
 +	if (SplashStartNs == 0)
 +		SplashStartNs = NowNs();
-+	return NowNs() - SplashStartNs < 4000000000ull;
++	return true;
++}
++
++bool SwitchBitmapPresenter::CopyrightSplashWaiting()
++{
++	return CopyrightSplashVisible();
++}
++
++void SwitchBitmapPresenter::DismissCopyrightSplash()
++{
++	if (SplashDismissed)
++		return;
++	SplashDismissed = true;
++	SwitchStartupLog("OK copyright splash continue");
 +}
 +
 +void SwitchBitmapPresenter::DrawCopyrightSplash()
@@ -1079,13 +1086,12 @@ index 00000000..ca08d2e6
 +		}
 +	}
 +}
-
 diff --git a/SurrealWidgets/src/window/switch/switch_bitmap_present.h b/SurrealWidgets/src/window/switch/switch_bitmap_present.h
 new file mode 100644
-index 00000000..512e860f
+index 00000000..7bb7dc82
 --- /dev/null
 +++ b/SurrealWidgets/src/window/switch/switch_bitmap_present.h
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,62 @@
 +#pragma once
 +
 +#include <cstdint>
@@ -1099,6 +1105,8 @@ index 00000000..512e860f
 +
 +	void Present(int width, int height, const uint32_t* pixels);
 +	void Shutdown();
++	bool CopyrightSplashWaiting();
++	void DismissCopyrightSplash();
 +
 +private:
 +	bool Init();
@@ -1115,6 +1123,7 @@ index 00000000..512e860f
 +	bool LoggedFirstPresent = false;
 +	bool SplashLoadTried = false;
 +	bool SplashLogged = false;
++	bool SplashDismissed = false;
 +	uint64_t SplashStartNs = 0;
 +	int SplashWidth = 0;
 +	int SplashHeight = 0;
@@ -1145,7 +1154,6 @@ index 00000000..512e860f
 +	static constexpr uint32_t MaxImages = 8;
 +	void* SwapImages[MaxImages] = {};
 +};
-
 diff --git a/SurrealWidgets/src/window/switch/switch_display_backend.cpp b/SurrealWidgets/src/window/switch/switch_display_backend.cpp
 new file mode 100644
 index 00000000..b2d9e2fd
@@ -1203,7 +1211,6 @@ index 00000000..b2d9e2fd
 +{
 +	return SwitchDisplayWindow::QueryScreenSize();
 +}
-
 diff --git a/SurrealWidgets/src/window/switch/switch_display_backend.h b/SurrealWidgets/src/window/switch/switch_display_backend.h
 new file mode 100644
 index 00000000..58ccf690
@@ -1229,13 +1236,12 @@ index 00000000..58ccf690
 +
 +	Size GetScreenSize() override;
 +};
-
 diff --git a/SurrealWidgets/src/window/switch/switch_display_window.cpp b/SurrealWidgets/src/window/switch/switch_display_window.cpp
 new file mode 100644
-index 00000000..baa6607e
+index 00000000..3f4faf47
 --- /dev/null
 +++ b/SurrealWidgets/src/window/switch/switch_display_window.cpp
-@@ -0,0 +1,587 @@
+@@ -0,0 +1,595 @@
 +#include "switch_display_window.h"
 +#include "switch_bitmap_present.h"
 +#include "surrealwidgets/switch_startup_log.h"
@@ -1542,6 +1548,14 @@ index 00000000..baa6607e
 +	if (SwitchStartupClickTrace())
 +		SwitchStartupOk("pad update");
 +
++	if (BitmapPresenter && BitmapPresenter->CopyrightSplashWaiting())
++	{
++		NeedsPaint = true;
++		if (padGetButtonsDown(&g_pad) & HidNpadButton_A)
++			BitmapPresenter->DismissCopyrightSplash();
++		return;
++	}
++
 +	if (SwitchStartupClickTrace())
 +		SwitchStartupBegin("pad buttons");
 +	u64 down = padGetButtonsDown(&g_pad);
@@ -1823,7 +1837,6 @@ index 00000000..baa6607e
 +{
 +	Timers.erase(timerID);
 +}
-
 diff --git a/SurrealWidgets/src/window/switch/switch_display_window.h b/SurrealWidgets/src/window/switch/switch_display_window.h
 new file mode 100644
 index 00000000..572d80d4
@@ -1932,7 +1945,6 @@ index 00000000..572d80d4
 +	};
 +	static std::unordered_map<void*, Timer> Timers;
 +};
-
 diff --git a/SurrealWidgets/src/window/switch/switch_startup_log.cpp b/SurrealWidgets/src/window/switch/switch_startup_log.cpp
 new file mode 100644
 index 00000000..78b432d7
@@ -2226,7 +2238,6 @@ index 00000000..78b432d7
 +{
 +	return g_spellLearning.load();
 +}
-
 diff --git a/SurrealWidgets/src/window/window.cpp b/SurrealWidgets/src/window/window.cpp
 index f3ebe616..6711fadc 100644
 --- a/SurrealWidgets/src/window/window.cpp

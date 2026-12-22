@@ -1,7 +1,7 @@
 # Flipendo Switch 2 — porting status
 
 **Updated:** 2026-12-23 Europe/Moscow  
-**Verdict:** Playable HP1 NRO SHA-256 `24e6495ce668ba59e27d9db92a028b31ad148926d0cebf738a6df29b82518202`. If `Settings.json` is missing or `SearchList` is empty, the NRO uses `"SearchList": ["sdmc:/switch/flipendo/games/HP"]`. HP1/HP2 detection accepts `HP.exe` / `Game.exe` without matching a checksum. The release NRO has no NX2 Capture, shows an English copyright splash, and embeds an original NRO icon.
+**Verdict:** Playable HP1 NRO SHA-256 `219a9a0993442eb0801e30364b06aba0fcec59a06f0ab332490faaddd5a276f1`. If `Settings.json` is missing or `SearchList` is empty, the NRO uses `"SearchList": ["sdmc:/switch/flipendo/games/HP"]`. HP1/HP2 detection accepts `HP.exe` / `Game.exe` without matching a checksum. The release NRO has no NX2 Capture, shows an English copyright splash with `Press A to continue`, and embeds an original NRO icon.
 
 The published NRO keeps:
 
