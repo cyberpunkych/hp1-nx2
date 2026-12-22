@@ -12,13 +12,15 @@ A GitHub release for this port should contain only:
 
 | File | Purpose |
 | --- | --- |
-| `Flipendo-Switch2.nro` | Playable homebrew binary. SHA-256 `4cd22c95ad8496e5441118221da56346c3c43892bd5f794a611d877f41d82dcb` (23769212 bytes). Romfs inside the NRO holds original SurrealEngine UI resources (`SurrealEngine.pk3` and Noto fonts), not game data. |
+| `Flipendo-Switch2.nro` | Playable homebrew binary. SHA-256 `9d3a193a0ccd00b0ef67eb90f0bd39e356582541dbf038a506150642c03748b2` (26557743 bytes). Romfs inside the NRO holds original SurrealEngine UI resources (`SurrealEngine.pk3` and Noto fonts) and the copyright splash, not game data. |
 | `SHA256SUMS` | Checksum of that NRO. |
 | `README.md` | These instructions. |
 
 Do not attach maps, packages, music, textures, movies, `HP.exe`, or a dumped game folder.
 
-This NRO keeps the write-through save writer, the spell-training particle restore, and the ZR-release hitch gate.
+This NRO keeps the write-through save writer, the spell-training particle restore, and the ZR-release hitch gate. On launch it shows an English copyright splash that names cyberpunkych and https://github.com/cyberpunkych/hp1-nx2. The homebrew icon is an original drawing of glasses, a lightning mark, a red stone, and an open book. Neither image uses purchased game art.
+
+The copyright splash source is `tools/switch2/release-art/copyright-splash.bmp`. The NRO icon source is `tools/switch2/release-art/nro-icon.jpg`. The splash is drawn from `src/surreal-patches/0004-switch2-platform.patch` (`SwitchBitmapPresenter` in `SurrealWidgets/src/window/switch/switch_bitmap_present.cpp`). The icon is embedded by `tools/switch2/docker-package-nro-inner.sh`.
 
 ## Supply your own game files
 
@@ -88,7 +90,7 @@ Saves for the HP1 folder above are written under `sdmc:/switch/flipendo/games/HP
 
 ```sh
 sha256sum Flipendo-Switch2.nro
-# 4cd22c95ad8496e5441118221da56346c3c43892bd5f794a611d877f41d82dcb
+# 9d3a193a0ccd00b0ef67eb90f0bd39e356582541dbf038a506150642c03748b2
 ```
 
 Controls used on this port:
@@ -149,6 +151,7 @@ Do not commit game files. `.gitignore` already rejects `*.u`, `*.unr`, `*.utx`, 
 | `src/engine/` | SurrealEngine submodule |
 | `src/surreal-patches/` | Switch 2 and Flipendo engine patches |
 | `tools/switch2/` | NRO, pk3, and Switch 2 build scripts |
+| `tools/switch2/release-art/` | Original copyright splash BMP and NRO icon JPEG |
 | `docs/` | Desktop docs plus Switch 2 port notes |
 
 Desktop Flipendo documentation remains in `CONTRIBUTING.md` and `docs/`. Switch 2 packaging notes are in `docs/NRO_PACKAGING.md` and `docs/PK3_PACKAGING.md`.

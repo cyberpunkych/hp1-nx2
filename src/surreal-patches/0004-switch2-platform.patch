@@ -368,10 +368,10 @@ index 00000000..1928b5f5
 
 diff --git a/SurrealWidgets/src/window/switch/switch_bitmap_present.cpp b/SurrealWidgets/src/window/switch/switch_bitmap_present.cpp
 new file mode 100644
-index 00000000..4c17d2a2
+index 00000000..ca08d2e6
 --- /dev/null
 +++ b/SurrealWidgets/src/window/switch/switch_bitmap_present.cpp
-@@ -0,0 +1,567 @@
+@@ -0,0 +1,707 @@
 +#include "switch_bitmap_present.h"
 +#include "surrealwidgets/switch_startup_log.h"
 +
@@ -382,7 +382,9 @@ index 00000000..4c17d2a2
 +#include <vulkan/vulkan_vi.h>
 +
 +#include <algorithm>
++#include <cstdio>
 +#include <cstring>
++#include <ctime>
 +#include <vector>
 +
 +namespace
@@ -784,6 +786,142 @@ index 00000000..4c17d2a2
 +	return true;
 +}
 +
++namespace
++{
++	uint64_t NowNs()
++	{
++		timespec ts{};
++		clock_gettime(CLOCK_MONOTONIC, &ts);
++		return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
++	}
++
++	uint16_t ReadU16(const uint8_t* p)
++	{
++		return (uint16_t)(p[0] | (p[1] << 8));
++	}
++
++	uint32_t ReadU32(const uint8_t* p)
++	{
++		return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
++	}
++
++	int32_t ReadI32(const uint8_t* p)
++	{
++		return (int32_t)ReadU32(p);
++	}
++}
++
++void SwitchBitmapPresenter::LoadCopyrightSplash()
++{
++	if (SplashLoadTried)
++		return;
++	SplashLoadTried = true;
++
++	FILE* file = fopen("romfs:/copyright-splash.bmp", "rb");
++	if (!file)
++	{
++		SwitchStartupLog("copyright splash missing");
++		return;
++	}
++	fseek(file, 0, SEEK_END);
++	long size = ftell(file);
++	fseek(file, 0, SEEK_SET);
++	if (size < 54)
++	{
++		fclose(file);
++		SwitchStartupLog("copyright splash truncated");
++		return;
++	}
++	std::vector<uint8_t> bytes((size_t)size);
++	if (fread(bytes.data(), 1, bytes.size(), file) != bytes.size())
++	{
++		fclose(file);
++		SwitchStartupLog("copyright splash read failed");
++		return;
++	}
++	fclose(file);
++
++	if (bytes[0] != 'B' || bytes[1] != 'M')
++	{
++		SwitchStartupLog("copyright splash is not a BMP");
++		return;
++	}
++	uint32_t pixelOffset = ReadU32(bytes.data() + 10);
++	int32_t width = ReadI32(bytes.data() + 18);
++	int32_t height = ReadI32(bytes.data() + 22);
++	uint16_t planes = ReadU16(bytes.data() + 26);
++	uint16_t bpp = ReadU16(bytes.data() + 28);
++	uint32_t compression = ReadU32(bytes.data() + 30);
++	if (planes != 1 || compression != 0 || width <= 0 || height == 0 || (bpp != 24 && bpp != 32))
++	{
++		SwitchStartupLog("copyright splash BMP format unsupported");
++		return;
++	}
++	bool topDown = height < 0;
++	if (topDown)
++		height = -height;
++	int srcStride = ((width * (bpp / 8) + 3) / 4) * 4;
++	if (pixelOffset + (uint32_t)srcStride * (uint32_t)height > bytes.size())
++	{
++		SwitchStartupLog("copyright splash BMP pixels truncated");
++		return;
++	}
++
++	SplashWidth = width;
++	SplashHeight = height;
++	SplashPixels.resize((size_t)width * (size_t)height);
++	for (int y = 0; y < height; y++)
++	{
++		int srcY = topDown ? y : (height - 1 - y);
++		const uint8_t* row = bytes.data() + pixelOffset + (size_t)srcY * (size_t)srcStride;
++		for (int x = 0; x < width; x++)
++		{
++			const uint8_t* p = row + x * (bpp / 8);
++			uint32_t b = p[0];
++			uint32_t g = p[1];
++			uint32_t r = p[2];
++			SplashPixels[(size_t)y * (size_t)width + (size_t)x] = b | (g << 8) | (r << 16) | 0xff000000u;
++		}
++	}
++	SwitchStartupLog("OK copyright splash loaded %dx%d", SplashWidth, SplashHeight);
++}
++
++bool SwitchBitmapPresenter::CopyrightSplashVisible()
++{
++	LoadCopyrightSplash();
++	if (SplashPixels.empty())
++		return false;
++	if (SplashStartNs == 0)
++		SplashStartNs = NowNs();
++	return NowNs() - SplashStartNs < 4000000000ull;
++}
++
++void SwitchBitmapPresenter::DrawCopyrightSplash()
++{
++	uint32_t* dest = static_cast<uint32_t*>(StagingMapped);
++	const bool swapRB = SwapFormat == VK_FORMAT_R8G8B8A8_UNORM || SwapFormat == VK_FORMAT_R8G8B8A8_SRGB;
++	for (uint32_t y = 0; y < ExtentHeight; y++)
++	{
++		int srcY = SplashHeight > 0 ? (int)((uint64_t)y * (uint32_t)SplashHeight / ExtentHeight) : 0;
++		if (srcY >= SplashHeight) srcY = SplashHeight - 1;
++		for (uint32_t x = 0; x < ExtentWidth; x++)
++		{
++			int srcX = SplashWidth > 0 ? (int)((uint64_t)x * (uint32_t)SplashWidth / ExtentWidth) : 0;
++			if (srcX >= SplashWidth) srcX = SplashWidth - 1;
++			uint32_t pixel = SplashPixels[(size_t)srcY * (size_t)SplashWidth + (size_t)srcX];
++			if (swapRB)
++			{
++				uint32_t b = pixel & 0xff;
++				uint32_t g = (pixel >> 8) & 0xff;
++				uint32_t r = (pixel >> 16) & 0xff;
++				uint32_t a = (pixel >> 24) & 0xff;
++				pixel = r | (g << 8) | (b << 16) | (a << 24);
++			}
++			dest[y * ExtentWidth + x] = pixel;
++		}
++	}
++}
++
 +void SwitchBitmapPresenter::CopyBitmap(int width, int height, const uint32_t* pixels)
 +{
 +	uint32_t* dest = static_cast<uint32_t*>(StagingMapped);
@@ -850,11 +988,9 @@ index 00000000..4c17d2a2
 +	if (!LoggedFirstPresent)
 +		SwitchStartupOk("first acquire");
 +
-+	if (!LoggedFirstPresent)
++	if (CopyrightSplashVisible())
 +	{
-+		uint32_t* dest = static_cast<uint32_t*>(StagingMapped);
-+		for (uint32_t i = 0; i < ExtentWidth * ExtentHeight; i++)
-+			dest[i] = 0xffff00ff; // magenta diagnostic clear, BGRA
++		DrawCopyrightSplash();
 +	}
 +	else
 +	{
@@ -936,19 +1072,24 @@ index 00000000..4c17d2a2
 +	{
 +		LoggedFirstPresent = true;
 +		SwitchStartupOk("first present");
-+		SwitchStartupLog("OK diagnostic magenta clear presented");
++		if (!SplashLogged)
++		{
++			SplashLogged = true;
++			SwitchStartupLog("OK copyright splash presented");
++		}
 +	}
 +}
 
 diff --git a/SurrealWidgets/src/window/switch/switch_bitmap_present.h b/SurrealWidgets/src/window/switch/switch_bitmap_present.h
 new file mode 100644
-index 00000000..93733928
+index 00000000..512e860f
 --- /dev/null
 +++ b/SurrealWidgets/src/window/switch/switch_bitmap_present.h
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,59 @@
 +#pragma once
 +
 +#include <cstdint>
++#include <vector>
 +
 +class SwitchBitmapPresenter
 +{
@@ -965,10 +1106,19 @@ index 00000000..93733928
 +	bool EnsureStaging(uint32_t width, uint32_t height);
 +	uint32_t FindMemoryType(uint32_t typeBits, uint32_t flags) const;
 +	void CopyBitmap(int width, int height, const uint32_t* pixels);
++	void LoadCopyrightSplash();
++	void DrawCopyrightSplash();
++	bool CopyrightSplashVisible();
 +
 +	bool Ready = false;
 +	bool Failed = false;
 +	bool LoggedFirstPresent = false;
++	bool SplashLoadTried = false;
++	bool SplashLogged = false;
++	uint64_t SplashStartNs = 0;
++	int SplashWidth = 0;
++	int SplashHeight = 0;
++	std::vector<uint32_t> SplashPixels;
 +
 +	void* Instance = nullptr;
 +	void* Surface = nullptr;

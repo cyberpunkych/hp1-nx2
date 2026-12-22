@@ -13,16 +13,16 @@ bash tools/switch2/package-nro.sh
 The script:
 
 1. Refuses an AArch64 zipdir.
-2. Copies the linked ELF, strips the copy, writes a NACP (`Flipendo` / `Flipendo` / `1.11`). The published playable NRO was packaged earlier and keeps its original NACP author string.
-3. Builds romfs from `src/engine/Resources/noto/` plus `SurrealEngine.pk3`.
-4. Runs `elf2nro --nacp --romfsdir` and checks the `NRO0` magic.
+2. Copies the linked ELF, strips the copy, writes a NACP (`Harry Potter` / `cyberpunkych` / `1.11`).
+3. Builds romfs from `src/engine/Resources/noto/`, `SurrealEngine.pk3`, and `tools/switch2/release-art/copyright-splash.bmp`.
+4. Runs `elf2nro --icon --nacp --romfsdir` with `tools/switch2/release-art/nro-icon.jpg` and checks the `NRO0` magic.
 5. Writes `dist/switch2/` with the NRO, pk3, Noto fonts, `SHA256SUMS`, and `MANIFEST.txt`.
 
-No icon is embedded (`NO_ICON` pattern from vulkan-hello). Hardware boot is not verified.
+The NRO icon is an original drawing in `tools/switch2/release-art/nro-icon.jpg`. The first frames replace the old magenta clear with the English copyright splash in `tools/switch2/release-art/copyright-splash.bmp`, loaded from `romfs:/copyright-splash.bmp`. Neither file uses purchased game art. Hardware boot is not verified.
 
 Standard deploy (`dist/switch2/`) is a rebuild of the first HW sources (`5c83573`). Diagnostic deploy is `dist/switch2-diag/`. See `docs/HW_BLACKSCREEN.md` and `docs/DIAGNOSTIC_NRO.md`. Hardware boot is not verified.
 
-Playable release NRO: `Flipendo-Switch2.nro` 23769212 bytes, SHA-256 `4cd22c95ad8496e5441118221da56346c3c43892bd5f794a611d877f41d82dcb`. See the repository `README.md` for SD layout and run steps.
+Playable release NRO: `Flipendo-Switch2.nro` 26557743 bytes, SHA-256 `9d3a193a0ccd00b0ef67eb90f0bd39e356582541dbf038a506150642c03748b2`. See the repository `README.md` for SD layout and run steps.
 
 Historical deploy hashes from earlier porting builds:
 

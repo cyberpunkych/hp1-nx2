@@ -48,9 +48,14 @@ docker run --rm \
 	"$IMAGE" \
 	bash tools/switch2/docker-package-nro-inner.sh | tee "$LOG"
 
-# Docker may write as root; keep the deploy dir owned by the invoking user when possible.
-if [ "$(id -u)" -ne 0 ] && [ -d "$DEPLOY" ]; then
-	docker run --rm -v "$DEPLOY:$DEPLOY" "$IMAGE" chown -R "$(id -u):$(id -g)" "$DEPLOY" || true
+# Docker may write as root; keep packaging output owned by the invoking user when possible.
+if [ "$(id -u)" -ne 0 ]; then
+	if [ -d "$DEPLOY" ]; then
+		docker run --rm -v "$DEPLOY:$DEPLOY" "$IMAGE" chown -R "$(id -u):$(id -g)" "$DEPLOY" || true
+	fi
+	if [ -d "$ROOT/$BUILD_NAME/nro-stage" ]; then
+		docker run --rm -v "$ROOT/$BUILD_NAME/nro-stage:$ROOT/$BUILD_NAME/nro-stage" "$IMAGE" chown -R "$(id -u):$(id -g)" "$ROOT/$BUILD_NAME/nro-stage" || true
+	fi
 fi
 
 python3 - "$DEPLOY/${SWITCH2_NRO_NAME:-Flipendo-Switch2.nro}" <<'PY'

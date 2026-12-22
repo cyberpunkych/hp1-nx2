@@ -13,6 +13,9 @@ ROMFS="$STAGE/romfs"
 
 source /opt/devkitpro/switch2vars.sh
 
+ICON="$ROOT/tools/switch2/release-art/nro-icon.jpg"
+SPLASH="$ROOT/tools/switch2/release-art/copyright-splash.bmp"
+
 for tool in elf2nro nacptool aarch64-none-elf-strip; do
 	command -v "$tool" >/dev/null || {
 		echo "package-nro: missing $tool" >&2
@@ -27,6 +30,14 @@ fi
 
 if [ ! -f "$PK3" ]; then
 	echo "package-nro: missing $PK3 — pack SurrealEngine.pk3 with host zipdir first" >&2
+	exit 1
+fi
+if [ ! -f "$ICON" ]; then
+	echo "package-nro: missing $ICON" >&2
+	exit 1
+fi
+if [ ! -f "$SPLASH" ]; then
+	echo "package-nro: missing $SPLASH" >&2
 	exit 1
 fi
 
@@ -52,9 +63,9 @@ mkdir -p "$STAGE" "$ROMFS/fonts" "$DEPLOY/fonts"
 cp "$ELF" "$STAGE/SurrealEngine.elf"
 aarch64-none-elf-strip -s "$STAGE/SurrealEngine.elf"
 
-NACP_TITLE="${SWITCH2_NACP_TITLE:-Flipendo}"
+NACP_TITLE="${SWITCH2_NACP_TITLE:-Harry Potter}"
 NRO_NAME="${SWITCH2_NRO_NAME:-Flipendo-Switch2.nro}"
-nacptool --create "$NACP_TITLE" "Flipendo" "1.11" "$STAGE/SurrealEngine.nacp"
+nacptool --create "$NACP_TITLE" "cyberpunkych" "1.11" "$STAGE/SurrealEngine.nacp"
 
 # Original SurrealEngine UI fonts. No HP1/HP2 game files.
 cp "$ROOT/src/engine/Resources/noto/NotoSans-Regular.ttf" "$ROMFS/fonts/"
@@ -62,8 +73,10 @@ cp "$ROOT/src/engine/Resources/noto/NotoSansArmenian-Regular.ttf" "$ROMFS/fonts/
 cp "$ROOT/src/engine/Resources/noto/NotoSansGeorgian-Regular.ttf" "$ROMFS/fonts/"
 cp "$ROOT/src/engine/Resources/noto/OFL.txt" "$ROMFS/fonts/"
 cp "$PK3" "$ROMFS/SurrealEngine.pk3"
+cp "$SPLASH" "$ROMFS/copyright-splash.bmp"
 
 elf2nro "$STAGE/SurrealEngine.elf" "$STAGE/$NRO_NAME" \
+	--icon="$ICON" \
 	--nacp="$STAGE/SurrealEngine.nacp" \
 	--romfsdir="$ROMFS"
 
@@ -104,7 +117,8 @@ NRO size: $nro_size bytes
 PK3: SurrealEngine.pk3
 PK3 SHA-256: $pk3_sha
 PK3 size: $pk3_size bytes
-Resources: original SurrealEngine.pk3 and Noto fonts only; no HP1/HP2 game files
+Resources: original SurrealEngine.pk3, Noto fonts, and the original copyright splash; no HP1/HP2 game files
+Icon: tools/switch2/release-art/nro-icon.jpg
 Native TTF: Noto copied into romfs and deploy/fonts; DejaVu is not bundled
 EOF
 
