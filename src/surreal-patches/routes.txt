@@ -27,10 +27,6 @@ SurrealGPU/src/volk/volk.c
 SurrealGPU/include/surrealgpu/volk/volk.h
 SurrealGPU/include/surrealgpu/volk/volk_switch_static.h
 
-[0006-switch2-nx2-capture.patch] flipendo: Switch 2 play build can read back the presented swapchain image for NX2Capture USB streaming
-SurrealGPU/src/vulkanswapchain.cpp
-SurrealGPU/include/surrealgpu/vulkanswapchain.h
-
 [0001-game-detection.patch] flipendo: recognise HP1/HP2 by HP.exe or Game.exe even when the checksum is unknown, including long HP1 exe names, say why a folder isn't a game, accept the System folder or the exe itself as the game folder
 SurrealEngine/UE1GameDatabase.*
 SurrealEngine/GameFolder.*

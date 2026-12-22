@@ -12,7 +12,7 @@ A GitHub release for this port should contain only:
 
 | File | Purpose |
 | --- | --- |
-| `Flipendo-Switch2.nro` | Playable homebrew binary. SHA-256 `cc27ce93f85051e3357d730314dff5ec52870674a70a03e43a9baa015cc4781c` (24031356 bytes). Romfs inside the NRO holds original SurrealEngine UI resources (`SurrealEngine.pk3` and Noto fonts), not game data. |
+| `Flipendo-Switch2.nro` | Playable homebrew binary. SHA-256 `4cd22c95ad8496e5441118221da56346c3c43892bd5f794a611d877f41d82dcb` (23769212 bytes). Romfs inside the NRO holds original SurrealEngine UI resources (`SurrealEngine.pk3` and Noto fonts), not game data. |
 | `SHA256SUMS` | Checksum of that NRO. |
 | `README.md` | These instructions. |
 
@@ -88,7 +88,7 @@ Saves for the HP1 folder above are written under `sdmc:/switch/flipendo/games/HP
 
 ```sh
 sha256sum Flipendo-Switch2.nro
-# cc27ce93f85051e3357d730314dff5ec52870674a70a03e43a9baa015cc4781c
+# 4cd22c95ad8496e5441118221da56346c3c43892bd5f794a611d877f41d82dcb
 ```
 
 Controls used on this port:
@@ -111,15 +111,6 @@ You need:
 - Git
 - Docker
 - A local Switch 2 SDK image tagged `ounce-devkit:latest` (this repository does not ship SDK files or credentials)
-- Optional: `nx2-capture-sdk` as a sibling directory if you want the same USB capture consumer that the published NRO was built with
-
-Expected layout when USB capture is enabled (documented here because the build script looks for it):
-
-```
-<parent>/
-  flipendo-switch2/     this repository
-  nx2-capture-sdk/      optional capture SDK, not part of this repo
-```
 
 Clone with the SurrealEngine submodule, then build:
 
@@ -136,7 +127,7 @@ bash tools/switch2/build-switch2.sh
 3. Packs original SurrealEngine UI resources into `SurrealEngine.pk3`.
 4. Writes `dist/switch2/Flipendo-Switch2.nro`.
 
-The published playable NRO was built with `FLIPENDO_SWITCH2_DIAG=ON`. If `nx2-capture-sdk` is present, the script also sets `FLIPENDO_NX2_CAPTURE=ON`. A rebuild is not expected to match the published SHA-256 byte for byte.
+The published playable NRO was built with `FLIPENDO_SWITCH2_DIAG=ON`. A rebuild is not expected to match the published SHA-256 byte for byte.
 
 Linux desktop tests, without the Switch SDK:
 

@@ -1,7 +1,7 @@
 # Flipendo Switch 2 — porting status
 
 **Updated:** 2026-12-23 Europe/Moscow  
-**Verdict:** Playable HP1 NRO SHA-256 `cc27ce93f85051e3357d730314dff5ec52870674a70a03e43a9baa015cc4781c`. HP1/HP2 detection accepts `HP.exe` / `Game.exe` without matching a checksum.
+**Verdict:** Playable HP1 NRO SHA-256 `4cd22c95ad8496e5441118221da56346c3c43892bd5f794a611d877f41d82dcb`. HP1/HP2 detection accepts `HP.exe` / `Game.exe` without matching a checksum. The release NRO was rebuilt without the NX2 Capture debug transport.
 
 The published NRO keeps:
 

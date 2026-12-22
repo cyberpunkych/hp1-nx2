@@ -26,35 +26,3 @@ include(${CMAKE_CURRENT_LIST_DIR}/knowwonder/knowwonder.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/hp1/hp1.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/hp2/hp2.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/tests/tests.cmake)
-
-# Play-build USB capture. The SDK is consumed from ../nx2-capture-sdk; it is not copied in.
-if(FLIPENDO_SWITCH2 AND FLIPENDO_NX2_CAPTURE)
-	set(NX2_CAPTURE_SDK "${FLIPENDO_NX2_SDK}")
-	if(NOT EXISTS "${NX2_CAPTURE_SDK}/src/usb_device.c")
-		message(FATAL_ERROR "FLIPENDO_NX2_CAPTURE needs ${NX2_CAPTURE_SDK}")
-	endif()
-	set(NX2_CAPTURE_SOURCES
-		${CMAKE_CURRENT_LIST_DIR}/nx2capture/flipendo_nx2_capture.cpp
-		${NX2_CAPTURE_SDK}/src/usb_device.c
-		${NX2_CAPTURE_SDK}/src/usb_proto.c
-		${NX2_CAPTURE_SDK}/src/video.c
-		${NX2_CAPTURE_SDK}/src/capture.c
-		${NX2_CAPTURE_SDK}/src/capture_vk.c)
-	set(SURREALCOMMON_SOURCES ${SURREALCOMMON_SOURCES} ${NX2_CAPTURE_SOURCES})
-	set(SURREALCOMMON_LIBS ${SURREALCOMMON_LIBS} jpeg z m)
-	set_source_files_properties(
-		${CMAKE_CURRENT_LIST_DIR}/nx2capture/flipendo_nx2_capture.cpp
-		${NX2_CAPTURE_SDK}/src/usb_device.c
-		${NX2_CAPTURE_SDK}/src/usb_proto.c
-		${NX2_CAPTURE_SDK}/src/video.c
-		${NX2_CAPTURE_SDK}/src/capture.c
-		${NX2_CAPTURE_SDK}/src/capture_vk.c
-		PROPERTIES INCLUDE_DIRECTORIES "${NX2_CAPTURE_SDK}/include;/opt/devkitpro/portlibs/switch2/include;/opt/devkitpro/portlibs/switch/include")
-	set_source_files_properties(
-		${NX2_CAPTURE_SDK}/src/usb_device.c
-		${NX2_CAPTURE_SDK}/src/usb_proto.c
-		${NX2_CAPTURE_SDK}/src/video.c
-		${NX2_CAPTURE_SDK}/src/capture.c
-		${NX2_CAPTURE_SDK}/src/capture_vk.c
-		PROPERTIES COMPILE_FLAGS "-std=gnu11")
-endif()

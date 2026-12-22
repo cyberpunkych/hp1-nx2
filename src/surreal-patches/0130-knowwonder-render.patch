@@ -1917,19 +1917,18 @@ index 2e23b3c1..8480ad73 100644
  class OutputDevice
 
 diff --git a/SurrealEngine/RenderDevice/Vulkan/CommandBufferManager.cpp b/SurrealEngine/RenderDevice/Vulkan/CommandBufferManager.cpp
-index 118f3de3..ac150c4a 100644
+index 118f3de3..0f4fa590 100644
 --- a/SurrealEngine/RenderDevice/Vulkan/CommandBufferManager.cpp
 +++ b/SurrealEngine/RenderDevice/Vulkan/CommandBufferManager.cpp
-@@ -3,6 +3,8 @@
+@@ -3,6 +3,7 @@
  #include "CommandBufferManager.h"
  #include "VulkanRenderDevice.h"
  #include <surrealgpu/vulkanswapchain.h>
 +#include <surrealwidgets/switch_startup_log.h>
-+#include "flipendo_nx2_capture.h"
  
  CommandBufferManager::CommandBufferManager(VulkanRenderDevice* renderer) : renderer(renderer)
  {
-@@ -44,9 +46,12 @@ void CommandBufferManager::WaitForTransfer()
+@@ -44,9 +45,12 @@ void CommandBufferManager::WaitForTransfer()
  			.AddCommandBuffer(TransferCommands.get())
  			.Execute(renderer->Device.get(), renderer->Device.get()->GraphicsQueue, RenderFinishedFence.get());
  
@@ -1943,7 +1942,7 @@ index 118f3de3..ac150c4a 100644
  		result = vkResetFences(renderer->Device.get()->device, 1, &RenderFinishedFence->fence);
  		if (result != VK_SUCCESS)
  			throw std::runtime_error("vkResetFences failed");
-@@ -66,8 +71,10 @@ void CommandBufferManager::SubmitCommands(bool present, int presentWidth, int pr
+@@ -66,8 +70,10 @@ void CommandBufferManager::SubmitCommands(bool present, int presentWidth, int pr
  			UsingVsync = renderer->UseVSync;
  			UsingHdr = renderer->Hdr;
  			renderer->Framebuffers->DestroySwapChainFramebuffers();
@@ -1954,7 +1953,7 @@ index 118f3de3..ac150c4a 100644
  
  			RenderFinishedSemaphores.clear();
  			for (int i = 0; i < SwapChain->ImageCount(); i++)
-@@ -78,10 +85,55 @@ void CommandBufferManager::SubmitCommands(bool present, int presentWidth, int pr
+@@ -78,10 +84,42 @@ void CommandBufferManager::SubmitCommands(bool present, int presentWidth, int pr
  			}
  		}
  
@@ -1995,23 +1994,10 @@ index 118f3de3..ac150c4a 100644
 +			if (traceRecord)
 +				SwitchStartupOk("record");
 +			firstRecord = false;
-+#if defined(FLIPENDO_SWITCH2) && defined(FLIPENDO_NX2_CAPTURE)
-+			VulkanImage* presentImage = SwapChain->GetImage(PresentImageIndex);
-+			VulkanCommandBuffer* draw = GetDrawCommands();
-+			FlipendoNx2CaptureRecordPresent(
-+				renderer->Device->PhysicalDevice.Device,
-+				renderer->Device->device,
-+				draw ? draw->buffer : nullptr,
-+				presentImage ? presentImage->image : nullptr,
-+				(unsigned)SwapChain->Width(),
-+				(unsigned)SwapChain->Height(),
-+				(unsigned)SwapChain->Format().format,
-+				SwapChain->TransferSrc() ? 1 : 0);
-+#endif
  		}
  	}
  
-@@ -112,19 +164,73 @@ void CommandBufferManager::SubmitCommands(bool present, int presentWidth, int pr
+@@ -112,19 +150,62 @@ void CommandBufferManager::SubmitCommands(bool present, int presentWidth, int pr
  		submit.AddWait(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, ImageAvailableSemaphore.get());
  		submit.AddSignal(RenderFinishedSemaphores[PresentImageIndex].get());
  	}
@@ -2072,17 +2058,6 @@ index 118f3de3..ac150c4a 100644
 +		SwitchStartupOk("fence");
 +	if (SwitchStartupSaveDrawTrace())
 +		SwitchStartupLog("save draw fence done result=%d", (int)result);
-+
-+#if defined(FLIPENDO_SWITCH2) && defined(FLIPENDO_NX2_CAPTURE)
-+	if (present)
-+	{
-+		if (SwitchStartupSaveDrawTrace())
-+			SwitchStartupLog("save draw capture");
-+		FlipendoNx2CaptureAfterGpu();
-+		if (SwitchStartupSaveDrawTrace())
-+			SwitchStartupLog("save draw capture done");
-+	}
-+#endif
  
  	DrawCommands.reset();
  	TransferCommands.reset();

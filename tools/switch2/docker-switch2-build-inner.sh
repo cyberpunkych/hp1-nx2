@@ -6,8 +6,6 @@ set -euo pipefail
 ROOT="$(pwd)"
 BUILD_NAME="${SWITCH2_BUILD:-build-switch2}"
 DIAG="${FLIPENDO_SWITCH2_DIAG:-ON}"
-NX2="${FLIPENDO_NX2_CAPTURE:-OFF}"
-NX2_SDK="${FLIPENDO_NX2_SDK:-}"
 
 git config --global --add safe.directory "$ROOT"
 git config --global --add safe.directory "$ROOT/src/engine"
@@ -24,15 +22,7 @@ cmake_args=(
 	-G Ninja
 	-DCMAKE_BUILD_TYPE=Release
 	-DFLIPENDO_SWITCH2_DIAG="$DIAG"
-	-DFLIPENDO_NX2_CAPTURE="$NX2"
 )
-if [ "$NX2" = "ON" ]; then
-	if [ -z "$NX2_SDK" ] || [ ! -f "$NX2_SDK/src/usb_device.c" ]; then
-		echo "build-switch2: FLIPENDO_NX2_CAPTURE=ON needs FLIPENDO_NX2_SDK" >&2
-		exit 1
-	fi
-	cmake_args+=(-DFLIPENDO_NX2_SDK="$NX2_SDK")
-fi
 
 aarch64-none-elf-cmake "${cmake_args[@]}"
 cmake --build "$BUILD_NAME" --target SurrealEngine -j"$(nproc)"

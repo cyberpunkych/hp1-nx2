@@ -1082,14 +1082,13 @@ index 00000000..58ccf690
 
 diff --git a/SurrealWidgets/src/window/switch/switch_display_window.cpp b/SurrealWidgets/src/window/switch/switch_display_window.cpp
 new file mode 100644
-index 00000000..15f63166
+index 00000000..baa6607e
 --- /dev/null
 +++ b/SurrealWidgets/src/window/switch/switch_display_window.cpp
-@@ -0,0 +1,589 @@
+@@ -0,0 +1,587 @@
 +#include "switch_display_window.h"
 +#include "switch_bitmap_present.h"
 +#include "surrealwidgets/switch_startup_log.h"
-+#include "flipendo_nx2_capture.h"
 +
 +#include <switch.h>
 +
@@ -1264,7 +1263,6 @@ index 00000000..15f63166
 +{
 +	if (BitmapPresenter)
 +		BitmapPresenter->Present(width, height, pixels);
-+	FlipendoNx2CaptureOnBitmap(width, height, pixels);
 +}
 +
 +void SwitchDisplayWindow::Show()
@@ -1787,12 +1785,11 @@ index 00000000..572d80d4
 
 diff --git a/SurrealWidgets/src/window/switch/switch_startup_log.cpp b/SurrealWidgets/src/window/switch/switch_startup_log.cpp
 new file mode 100644
-index 00000000..6cf33cd5
+index 00000000..78b432d7
 --- /dev/null
 +++ b/SurrealWidgets/src/window/switch/switch_startup_log.cpp
-@@ -0,0 +1,289 @@
+@@ -0,0 +1,287 @@
 +#include "surrealwidgets/switch_startup_log.h"
-+#include "flipendo_nx2_capture.h"
 +
 +#include <switch.h>
 +#include <switch/arm/thread_context.h>
@@ -1943,7 +1940,6 @@ index 00000000..6cf33cd5
 +			fflush(g_log);
 +		}
 +	}
-+	FlipendoNx2CapturePublishLog(line);
 +}
 +
 +void SwitchStartupBegin(const char* stage)
