@@ -12,13 +12,13 @@ A GitHub release for this port should contain only:
 
 | File | Purpose |
 | --- | --- |
-| `Flipendo-Switch2.nro` | Playable homebrew binary. SHA-256 `219a9a0993442eb0801e30364b06aba0fcec59a06f0ab332490faaddd5a276f1` (26561839 bytes). Romfs inside the NRO holds original SurrealEngine UI resources (`SurrealEngine.pk3` and Noto fonts) and the copyright splash, not game data. |
+| `Flipendo-Switch2.nro` | Playable homebrew binary. SHA-256 `c233b12857fec49dbf7698c50f73322e42a9df76cb93ac11d069e8fef21b3954` (26557743 bytes). Romfs inside the NRO holds original SurrealEngine UI resources (`SurrealEngine.pk3` and Noto fonts) and the copyright splash, not game data. |
 | `SHA256SUMS` | Checksum of that NRO. |
 | `README.md` | These instructions. |
 
 Do not attach maps, packages, music, textures, movies, `HP.exe`, or a dumped game folder.
 
-This NRO keeps the write-through save writer, the spell-training particle restore, and the ZR-release hitch gate. On launch it shows an English copyright splash that names cyberpunkych and https://github.com/cyberpunkych/hp1-nx2. The splash stays until A is pressed and shows the prompt `Press A to continue`. The homebrew icon is an original drawing of glasses, a lightning mark, a red stone, and an open book. Neither image uses purchased game art.
+This NRO keeps the write-through save writer, the spell-training particle restore, and the ZR-release hitch gate. On launch it shows an English copyright splash that names cyberpunkych and https://github.com/cyberpunkych/hp1-nx2. The splash stays until A is pressed and shows the prompt `Press A to continue`. That A starts the selected game. The homebrew icon is an original drawing of glasses, a lightning mark, a red stone, and an open book. Neither image uses purchased game art.
 
 The copyright splash source is `tools/switch2/release-art/copyright-splash.bmp`. The NRO icon source is `tools/switch2/release-art/nro-icon.jpg`. The splash is drawn from `src/surreal-patches/0004-switch2-platform.patch` (`SwitchBitmapPresenter` in `SurrealWidgets/src/window/switch/switch_bitmap_present.cpp`). The icon is embedded by `tools/switch2/docker-package-nro-inner.sh`.
 
@@ -91,12 +91,12 @@ Saves for the HP1 folder above are written under `sdmc:/switch/flipendo/games/HP
 2. Copy your game files to `sdmc:/switch/flipendo/games/HP/` as above.
 3. Leave `sdmc:/switch/flipendo/SurrealEngine/Settings.json` absent, or with an empty `SearchList`. The NRO then uses `"SearchList": ["sdmc:/switch/flipendo/games/HP"]`.
 4. Keep `sdmc:/switch/flipendo/` writable. The NRO already embeds `SurrealEngine.pk3` and Noto fonts in romfs.
-5. Launch the NRO from the homebrew menu. The copyright splash stays up until you press A.
+5. Launch the NRO from the homebrew menu. The copyright splash stays up until you press A. That A starts the game.
 6. Confirm the file hash before copying:
 
 ```sh
 sha256sum Flipendo-Switch2.nro
-# 219a9a0993442eb0801e30364b06aba0fcec59a06f0ab332490faaddd5a276f1
+# c233b12857fec49dbf7698c50f73322e42a9df76cb93ac11d069e8fef21b3954
 ```
 
 Controls used on this port:
