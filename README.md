@@ -12,7 +12,7 @@ A GitHub release for this port should contain only:
 
 | File | Purpose |
 | --- | --- |
-| `Flipendo-Switch2.nro` | Playable homebrew binary. SHA-256 `bde1aa90948a5246ff210df76eb152d1e646655c6cff931fa5da4e8ede46ace8` (26561839 bytes). Romfs inside the NRO holds original SurrealEngine UI resources (`SurrealEngine.pk3` and Noto fonts) and the copyright splash, not game data. |
+| `Flipendo-Switch2.nro` | Playable homebrew binary. SHA-256 `50f59e5ffb3b6ca13d8a829c04785e9976ffda12888ff7cf80fbbc63843983ac` (26561839 bytes). Romfs inside the NRO holds original SurrealEngine UI resources (`SurrealEngine.pk3` and Noto fonts) and the copyright splash, not game data. |
 | `SHA256SUMS` | Checksum of that NRO. |
 | `README.md` | These instructions. |
 
@@ -80,7 +80,7 @@ A working example is in [`tools/switch2/Settings.json.example`](tools/switch2/Se
 
 The Switch Folders tab cannot add a path. Leave `SearchList` empty, or omit `Settings.json`, and the NRO uses the HP folder above. A non-empty `SearchList` is used as written.
 
-If `Settings.json` is missing, the NRO creates it with `"ShowFpsCounter": false` and the default `SearchList`. The FPS counter and FPS graph stay hidden unless that field is `true`. A missing field is treated as `false`.
+If `Settings.json` is missing, the NRO creates it with `"ShowFpsCounter": false` and the default `SearchList`. The FPS counter and FPS graph stay hidden unless that field is `true`. A missing field is treated as `false`. A UTF-8 BOM on `Settings.json` is accepted, and `"ShowFpsCounter": true` is kept across launches.
 
 Chamber of Secrets (HP2, 2002) uses the same engine. This Switch 2 NRO was exercised on HP1.
 
@@ -99,7 +99,7 @@ Saves for the HP1 folder above are written under `sdmc:/switch/flipendo/games/HP
 
 ```sh
 sha256sum Flipendo-Switch2.nro
-# bde1aa90948a5246ff210df76eb152d1e646655c6cff931fa5da4e8ede46ace8
+# 50f59e5ffb3b6ca13d8a829c04785e9976ffda12888ff7cf80fbbc63843983ac
 ```
 
 Controls used on this port:
@@ -113,7 +113,7 @@ Controls used on this port:
 | B or Plus | Escape |
 | Touch screen | Move the cursor and hold click |
 
-The FPS counter and FPS graph stay hidden by default. Set `"ShowFpsCounter": true` in `Settings.json` to show both.
+The FPS counter and FPS graph stay hidden by default. Set `"ShowFpsCounter": true` in `Settings.json` to show both. That value stays true after the next launch.
 
 ## Build
 

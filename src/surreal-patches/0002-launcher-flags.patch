@@ -138,7 +138,7 @@ index 3b059e5c..e54b58f8 100644
  }
 
 diff --git a/SurrealEngine/LauncherSettings.cpp b/SurrealEngine/LauncherSettings.cpp
-index eb422f5d..14400818 100644
+index eb422f5d..3def93b1 100644
 --- a/SurrealEngine/LauncherSettings.cpp
 +++ b/SurrealEngine/LauncherSettings.cpp
 @@ -3,10 +3,23 @@
@@ -165,29 +165,52 @@ index eb422f5d..14400818 100644
  	return settings;
  }
  
-@@ -66,10 +79,29 @@ LauncherSettings::LauncherSettings()
+@@ -17,9 +30,18 @@ static std::string GetSettingsFilename()
+ 
+ LauncherSettings::LauncherSettings()
+ {
++	bool loadedSettings = false;
+ 	try
+ 	{
+-		JsonValue settings = JsonValue::parse(File::read_all_text(GetSettingsFilename()));
++		std::string text = File::read_all_text(GetSettingsFilename());
++		if (text.size() >= 3 &&
++			static_cast<unsigned char>(text[0]) == 0xEF &&
++			static_cast<unsigned char>(text[1]) == 0xBB &&
++			static_cast<unsigned char>(text[2]) == 0xBF)
++		{
++			text.erase(0, 3);
++		}
++		JsonValue settings = JsonValue::parse(text);
+ 
+ 		std::string rendevtype = settings["RenderDevice"]["Type"].to_string();
+ 		if (rendevtype == "Vulkan")
+@@ -66,10 +88,32 @@ LauncherSettings::LauncherSettings()
  			Games.SearchList.push_back(jsonItem.to_string());
  		}
  		Games.LastSelected = settings["Games"]["LastSelected"].to_int();
 +
-+		const JsonValue& showFps = settings["ShowFpsCounter"];
++		const JsonValue& showFps = settings.prop("ShowFpsCounter");
 +		if (showFps.is_boolean())
 +			ShowFpsCounter = showFps.to_boolean();
++		loadedSettings = true;
  	}
  	catch (...)
  	{
  	}
 +
 +#if defined(FLIPENDO_SWITCH2)
++	bool settingsFileExists = fs::exists(GetSettingsFilename());
 +	bool saveSettings = false;
 +	if (Games.SearchList.empty())
 +	{
 +		Games.SearchList.push_back("sdmc:/switch/flipendo/games/HP");
 +		if (Games.LastSelected < 0)
 +			Games.LastSelected = 0;
-+		saveSettings = true;
++		if (loadedSettings || !settingsFileExists)
++			saveSettings = true;
 +	}
-+	if (!fs::exists(GetSettingsFilename()))
++	if (!settingsFileExists)
 +		saveSettings = true;
 +	if (saveSettings)
 +		Save();
@@ -195,7 +218,7 @@ index eb422f5d..14400818 100644
  }
  
  void LauncherSettings::Save()
-@@ -123,8 +155,10 @@ void LauncherSettings::Save()
+@@ -123,8 +167,10 @@ void LauncherSettings::Save()
  	JsonValue settings = JsonValue::object();
  	settings["RenderDevice"] = std::move(rendev);
  	settings["Games"] = std::move(games);
