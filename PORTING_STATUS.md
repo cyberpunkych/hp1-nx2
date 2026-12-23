@@ -1,7 +1,7 @@
 # Flipendo Switch 2 — porting status
 
 **Updated:** 2026-12-23 Europe/Moscow  
-**Verdict:** Playable HP1 NRO SHA-256 `c233b12857fec49dbf7698c50f73322e42a9df76cb93ac11d069e8fef21b3954`. If `Settings.json` is missing or `SearchList` is empty, the NRO uses `"SearchList": ["sdmc:/switch/flipendo/games/HP"]`. HP1/HP2 detection accepts `HP.exe` / `Game.exe` without matching a checksum. The release NRO has no NX2 Capture, shows an English copyright splash with `Press A to continue`, starts the selected game on that A press, and embeds an original NRO icon.
+**Verdict:** Playable HP1 NRO SHA-256 `bde1aa90948a5246ff210df76eb152d1e646655c6cff931fa5da4e8ede46ace8`. If `Settings.json` is missing or `SearchList` is empty, the NRO uses `"SearchList": ["sdmc:/switch/flipendo/games/HP"]`. If `Settings.json` is missing, the NRO creates it with `"ShowFpsCounter": false`. The FPS counter and graph stay hidden unless that field is `true`. HP1/HP2 detection accepts `HP.exe` / `Game.exe` without matching a checksum. The release NRO has no NX2 Capture, shows an English copyright splash with `Press A to continue`, starts the selected game on that A press, and embeds an original NRO icon.
 
 The published NRO keeps:
 
@@ -9,7 +9,7 @@ The published NRO keeps:
 - authored live particles on the spell-training pattern
 - ZR-release hitch gate (`SwitchStartupClickTrace()` returns false)
 
-Game files are not in this repository. Users copy their own install to `sdmc:/switch/flipendo/games/HP/`. If `Settings.json` is missing or `SearchList` is empty, the NRO uses `"SearchList": ["sdmc:/switch/flipendo/games/HP"]`. See `README.md`.
+Game files are not in this repository. Users copy their own install to `sdmc:/switch/flipendo/games/HP/`. If `Settings.json` is missing or `SearchList` is empty, the NRO uses `"SearchList": ["sdmc:/switch/flipendo/games/HP"]`. If `Settings.json` is missing, the NRO creates it with `"ShowFpsCounter": false`. See `README.md`.
 
 | Milestone | Status |
 | --- | --- |

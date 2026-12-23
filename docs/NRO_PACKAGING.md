@@ -22,7 +22,7 @@ The NRO icon is an original drawing in `tools/switch2/release-art/nro-icon.jpg`.
 
 Standard deploy (`dist/switch2/`) is a rebuild of the first HW sources (`5c83573`). Diagnostic deploy is `dist/switch2-diag/`. See `docs/HW_BLACKSCREEN.md` and `docs/DIAGNOSTIC_NRO.md`. Hardware boot is not verified.
 
-Playable release NRO: `Flipendo-Switch2.nro` 26557743 bytes, SHA-256 `c233b12857fec49dbf7698c50f73322e42a9df76cb93ac11d069e8fef21b3954`. See the repository `README.md` for SD layout and run steps.
+Playable release NRO: `Flipendo-Switch2.nro` 26561839 bytes, SHA-256 `bde1aa90948a5246ff210df76eb152d1e646655c6cff931fa5da4e8ede46ace8`. See the repository `README.md` for SD layout and run steps.
 
 Historical deploy hashes from earlier porting builds:
 

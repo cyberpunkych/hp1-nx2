@@ -287,7 +287,7 @@ index 3b522523..80f6309e 100644
  		x += glyph.USize;
 
 diff --git a/SurrealEngine/Render/RenderCanvas.cpp b/SurrealEngine/Render/RenderCanvas.cpp
-index 56d705f2..03ccb0dc 100644
+index 56d705f2..5c04788f 100644
 --- a/SurrealEngine/Render/RenderCanvas.cpp
 +++ b/SurrealEngine/Render/RenderCanvas.cpp
 @@ -8,6 +8,7 @@
@@ -298,10 +298,11 @@ index 56d705f2..03ccb0dc 100644
  #include "Packages/Engine/Resources/UFont.h"
  #include "Packages/Engine/Resources/UPalette.h"
  #include "Packages/Engine/Resources/Level/UModel.h"
-@@ -25,6 +26,10 @@
+@@ -25,6 +26,11 @@
  #include "GameWindow.h"
  #include "VM/ScriptCall.h"
  #include "Engine.h"
++#include "LauncherSettings.h"
 +#include "KW.h"
 +#include "HP1.h"
 +#include <chrono>
@@ -309,7 +310,7 @@ index 56d705f2..03ccb0dc 100644
  
  void RenderSubsystem::ResetCanvas()
  {
-@@ -32,6 +37,8 @@ void RenderSubsystem::ResetCanvas()
+@@ -32,6 +38,8 @@ void RenderSubsystem::ResetCanvas()
  	// Assume 1280x960 for UT and newer.
  	int vertResolution = engine->LaunchInfo.ue1Version < 400 ? 768 : 960;
  	Canvas.uiscale = std::max((engine->viewport->ViewportHeight() + vertResolution / 2) / vertResolution, 1);
@@ -318,7 +319,7 @@ index 56d705f2..03ccb0dc 100644
  
  	SceneNode frame;
  	Canvas.Frame.XB = 0;
-@@ -65,11 +72,8 @@ void RenderSubsystem::ResetCanvas()
+@@ -65,11 +73,8 @@ void RenderSubsystem::ResetCanvas()
  	engine->canvas->SizeX() = sizeX;
  	engine->canvas->SizeY() = sizeY;
  
@@ -332,7 +333,7 @@ index 56d705f2..03ccb0dc 100644
  
  	//engine->viewport->bShowWindowsMouse() = true; // bShowWindowsMouse is set to true by WindowConsole if mouse cursor should be visible
  	//engine->viewport->bWindowsMouseAvailable() = true; // if true then RenderUWindow updates mouse pos from (WindowsMouseX,WindowsMouseY), otherwise it uses KeyEvent(IK_MouseX, delta) + KeyEvent(IK_MouseY, delta). Maybe used for windowed mode?
-@@ -91,7 +95,16 @@ void RenderSubsystem::RenderOverlays()
+@@ -91,7 +96,16 @@ void RenderSubsystem::RenderOverlays()
  	Device->SetSceneNode(&Canvas.Frame);
  	if (engine->viewport->Actor())
  	{
@@ -350,7 +351,7 @@ index 56d705f2..03ccb0dc 100644
  		{
  			CallEvent(engine->viewport->Actor(), EventName::RenderOverlays, { ExpressionValue::ObjectValue(engine->canvas) });
  		}
-@@ -112,13 +125,41 @@ void RenderSubsystem::PostRender()
+@@ -112,13 +126,41 @@ void RenderSubsystem::PostRender()
  	Device->SetSceneNode(&Canvas.Frame);
  	if (engine->viewport->Actor())
  		CallEvent(engine->viewport->Actor(), EventName::PostRender, { ExpressionValue::ObjectValue(engine->canvas) });
@@ -392,7 +393,7 @@ index 56d705f2..03ccb0dc 100644
  void RenderSubsystem::PostRenderFlash()
  {
  	Device->SetSceneNode(&Canvas.Frame);
-@@ -144,10 +185,10 @@ void RenderSubsystem::DrawActor(UActor* actor, bool WireFrame, bool ClearZ)
+@@ -144,10 +186,10 @@ void RenderSubsystem::DrawActor(UActor* actor, bool WireFrame, bool ClearZ)
  void RenderSubsystem::DrawClippedActor(UActor* actor, bool WireFrame, int X, int Y, int XB, int YB, bool ClearZ)
  {
  	SceneNode frame;
@@ -407,7 +408,7 @@ index 56d705f2..03ccb0dc 100644
  	frame.FX = (float)X * Canvas.uiscale;
  	frame.FY = (float)Y * Canvas.uiscale;
  	frame.FX2 = frame.FX * 0.5f;
-@@ -265,7 +306,7 @@ void RenderSubsystem::DrawTextBlockRange(float x, float y, const Array<std::stri
+@@ -265,7 +307,7 @@ void RenderSubsystem::DrawTextBlockRange(float x, float y, const Array<std::stri
  {
  	for (size_t i = start; i < end; i++)
  	{
@@ -416,7 +417,7 @@ index 56d705f2..03ccb0dc 100644
  		{
  			FontGlyph glyph = font->GetGlyph(c);
  
-@@ -299,6 +340,23 @@ void RenderSubsystem::DrawTextBlockRange(float x, float y, const Array<std::stri
+@@ -299,6 +341,23 @@ void RenderSubsystem::DrawTextBlockRange(float x, float y, const Array<std::stri
  
  void RenderSubsystem::DrawText(UFont* font, vec4 color, float orgX, float orgY, float& curX, float& curY, float& curXL, float& curYL, bool newlineAtEnd, const std::string& text, uint32_t polyflags, bool center, float spaceX, float spaceY, float clipX, float clipY, bool noDraw)
  {
@@ -440,7 +441,7 @@ index 56d705f2..03ccb0dc 100644
  	float totalWidth = 0.0f;
  	float totalHeight = 0.0f;
  
-@@ -312,17 +370,14 @@ void RenderSubsystem::DrawText(UFont* font, vec4 color, float orgX, float orgY,
+@@ -312,17 +371,14 @@ void RenderSubsystem::DrawText(UFont* font, vec4 color, float orgX, float orgY,
  		{
  			if (pos != lineBegin)
  			{
@@ -460,7 +461,7 @@ index 56d705f2..03ccb0dc 100644
  			lineBegin = pos + 1;
  			lineWidth = 0.0f;
  			lineHeight = 0.0f;
-@@ -332,13 +387,10 @@ void RenderSubsystem::DrawText(UFont* font, vec4 color, float orgX, float orgY,
+@@ -332,13 +388,10 @@ void RenderSubsystem::DrawText(UFont* font, vec4 color, float orgX, float orgY,
  			vec2 blockSize = GetTextSize(font, textBlocks[pos], spaceX, spaceY);
  			if (lineWidth + blockSize.x > clipX)
  			{
@@ -476,7 +477,7 @@ index 56d705f2..03ccb0dc 100644
  				curY += lineHeight;
  				totalHeight += lineHeight;
  				totalWidth = std::max(totalWidth, lineWidth);
-@@ -367,16 +419,16 @@ void RenderSubsystem::DrawText(UFont* font, vec4 color, float orgX, float orgY,
+@@ -367,16 +420,16 @@ void RenderSubsystem::DrawText(UFont* font, vec4 color, float orgX, float orgY,
  
  	if (lineBegin < textBlocks.size())
  	{
@@ -498,7 +499,7 @@ index 56d705f2..03ccb0dc 100644
  
  	curXL = std::max(curXL, totalWidth);
  	curYL = std::max(curYL, totalHeight);
-@@ -392,6 +444,12 @@ void RenderSubsystem::DrawText(UFont* font, vec4 color, float orgX, float orgY,
+@@ -392,6 +445,12 @@ void RenderSubsystem::DrawText(UFont* font, vec4 color, float orgX, float orgY,
  
  void RenderSubsystem::DrawTextClipped(UFont* font, vec4 color, float orgX, float orgY, float curX, float curY, const std::string& text, uint32_t polyflags, bool checkHotKey, float clipX, float clipY, bool center)
  {
@@ -511,7 +512,7 @@ index 56d705f2..03ccb0dc 100644
  	FontGlyph uglyph = font->GetGlyph('_');
  	int uwidth = uglyph.USize;
  	int uheight = uglyph.VSize;
-@@ -408,7 +466,7 @@ void RenderSubsystem::DrawTextClipped(UFont* font, vec4 color, float orgX, float
+@@ -408,7 +467,7 @@ void RenderSubsystem::DrawTextClipped(UFont* font, vec4 color, float orgX, float
  
  	bool foundAmpersand = false;
  	int maxY = 0;
@@ -520,7 +521,7 @@ index 56d705f2..03ccb0dc 100644
  	{
  		if (checkHotKey && c == '&' && !foundAmpersand)
  		{
-@@ -468,7 +526,7 @@ void RenderSubsystem::DrawTextClipped(UFont* font, vec4 color, float orgX, float
+@@ -468,7 +527,7 @@ void RenderSubsystem::DrawTextClipped(UFont* font, vec4 color, float orgX, float
  
  			Rectf dest = Rectf::xywh(orgX + curX + centerX, orgY + curY, (float)glyph.USize, (float)glyph.VSize);
  			Rectf src = Rectf::xywh((float)glyph.StartU, (float)glyph.StartV, (float)glyph.USize, (float)glyph.VSize);
@@ -529,7 +530,7 @@ index 56d705f2..03ccb0dc 100644
  
  			curX += glyph.USize;
  			maxY = std::max(maxY, glyph.VSize);
-@@ -539,7 +597,7 @@ vec2 RenderSubsystem::GetTextSize(UFont* font, const std::string& text, float sp
+@@ -539,7 +598,7 @@ vec2 RenderSubsystem::GetTextSize(UFont* font, const std::string& text, float sp
  {
  	float x = 0.0f;
  	float y = 0.0f;
@@ -538,7 +539,7 @@ index 56d705f2..03ccb0dc 100644
  	{
  		FontGlyph glyph = font->GetGlyph(c);
  		x += (float)glyph.USize + spaceX;
-@@ -648,6 +706,156 @@ void RenderSubsystem::DrawTimedemoStats()
+@@ -648,6 +707,158 @@ void RenderSubsystem::DrawTimedemoStats()
  	}
  }
  
@@ -547,6 +548,8 @@ index 56d705f2..03ccb0dc 100644
 +#if !defined(FLIPENDO_SWITCH2)
 +	return;
 +#else
++	if (!LauncherSettings::Get().ShowFpsCounter)
++		return;
 +	using clock = std::chrono::steady_clock;
 +	static clock::time_point lastFrame{};
 +	static clock::time_point fpsWindowStart{};
