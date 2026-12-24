@@ -20,10 +20,81 @@ index c334c781..12c7e097 100644
  };
 
 diff --git a/SurrealEngine/Audio/AudioSource.cpp b/SurrealEngine/Audio/AudioSource.cpp
-index 241acddf..d1ba36e7 100644
+index 241acddf..12fc1d2d 100644
 --- a/SurrealEngine/Audio/AudioSource.cpp
 +++ b/SurrealEngine/Audio/AudioSource.cpp
-@@ -367,6 +367,10 @@ public:
+@@ -31,11 +31,59 @@
+ 
+ #include "libopenmpt/libopenmpt.hpp"
+ 
++// HP1 stores each MPEG clip with zero padding after the last frame. minimp3's frame
++// scan wants ten following sync headers, so that padding makes decoder.samples stop
++// short, and decode_frame drops the final frame because the next bytes are not a header.
++static size_t MpegFrameBytes(const uint8_t* h)
++{
++	static const uint8_t halfrate[2][3][15] = {
++		{ { 0,4,8,12,16,20,24,28,32,40,48,56,64,72,80 }, { 0,4,8,12,16,20,24,28,32,40,48,56,64,72,80 }, { 0,16,24,28,32,40,48,56,64,72,80,88,96,112,128 } },
++		{ { 0,16,20,24,28,32,40,48,56,64,80,96,112,128,160 }, { 0,16,24,28,32,40,48,56,64,80,96,112,128,160,192 }, { 0,16,32,48,64,80,96,112,128,144,160,176,192,208,224 } },
++	};
++	static const unsigned rates[3] = { 44100, 48000, 32000 };
++	int layer = (h[1] >> 1) & 3;
++	int bitrateIndex = h[2] >> 4;
++	int rateIndex = (h[2] >> 2) & 3;
++	if (layer == 0 || bitrateIndex == 0 || bitrateIndex == 15 || rateIndex == 3)
++		return 0;
++	int mpeg1 = (h[1] & 0x8) ? 1 : 0;
++	unsigned hz = rates[rateIndex] >> (mpeg1 ? 0 : 1) >> ((h[1] & 0x10) ? 0 : 1);
++	unsigned kbps = 2u * halfrate[mpeg1][layer - 1][bitrateIndex];
++	if (!hz || !kbps)
++		return 0;
++	int samples = (layer == 3) ? 384 : (1152 >> (((h[1] & 14) == 2) ? 1 : 0));
++	int frame = samples * (int)kbps * 125 / (int)hz;
++	if (layer == 3)
++		frame &= ~3;
++	if (h[2] & 0x2)
++		frame += (layer == 3) ? 4 : 1;
++	return frame > 4 ? (size_t)frame : 0;
++}
++
++static size_t MpegAudioBytes(const uint8_t* data, size_t size)
++{
++	size_t offset = 0;
++	size_t end = 0;
++	while (offset + 4 <= size && data[offset] == 0xff && (data[offset + 1] & 0xe0) == 0xe0)
++	{
++		size_t frame = MpegFrameBytes(data + offset);
++		if (frame == 0 || offset + frame > size)
++			break;
++		offset += frame;
++		end = offset;
++	}
++	return end ? end : size;
++}
++
+ class Mp3AudioSource : public AudioSource
+ {
+ public:
+ 	Mp3AudioSource(Array<uint8_t> filedata) : input(std::move(filedata))
+ 	{
++		size_t audioBytes = MpegAudioBytes(input.data(), input.size());
++		if (audioBytes < input.size())
++			input.resize(audioBytes);
++
+ 		int error = mp3dec_ex_open_buf(&decoder, input.data(), input.size(), MP3D_SEEK_TO_SAMPLE);
+ 		if (error)
+ 			Exception::Throw("mp3dec_ex_open_buf failed");
+@@ -60,7 +108,9 @@ public:
+ 
+ 	int GetSamples() override
+ 	{
+-		return decoder.samples / decoder.info.channels;
++		if (decoder.info.channels <= 0)
++			return 0;
++		return (int)(decoder.samples / decoder.info.channels);
+ 	}
+ 
+ 	void SeekToSample(uint64_t position) override
+@@ -367,6 +417,10 @@ public:
  
  		stream_info = stb_vorbis_get_info(handle);
  		stream_eof = false;
@@ -34,7 +105,7 @@ index 241acddf..d1ba36e7 100644
  	}
  
  	size_t ReadSamples(float* output, size_t requestedsamples) override
-@@ -387,20 +391,32 @@ public:
+@@ -387,20 +441,32 @@ public:
  					stream_eof = true;
  					break;
  				}
@@ -68,7 +139,7 @@ index 241acddf..d1ba36e7 100644
  					dst += c;
  				}
  			}
-@@ -417,6 +433,7 @@ public:
+@@ -417,6 +483,7 @@ public:
  
  	Array<uint8_t> filedata;
  	bool stream_eof = false;
@@ -1805,18 +1876,19 @@ index 998435b4..6b12c940 100644
  };
 
 diff --git a/SurrealEngine/UI/ErrorWindow/ErrorWindow.cpp b/SurrealEngine/UI/ErrorWindow/ErrorWindow.cpp
-index 218f7552..68fcd29f 100644
+index 218f7552..ba739a4c 100644
 --- a/SurrealEngine/UI/ErrorWindow/ErrorWindow.cpp
 +++ b/SurrealEngine/UI/ErrorWindow/ErrorWindow.cpp
-@@ -10,6 +10,7 @@
+@@ -10,6 +10,8 @@
  #include <surrealwidgets/widgets/scrollbar/scrollbar.h>
  #include <surrealwidgets/systemdialogs/save_file_dialog.h>
  #include <miniz.h>
 +#include <fstream>
++#include <surrealwidgets/switch_startup_log.h>
  
  bool ErrorWindow::CheckCrashReporter()
  {
-@@ -20,6 +21,11 @@ bool ErrorWindow::CheckCrashReporter()
+@@ -20,6 +22,11 @@ bool ErrorWindow::CheckCrashReporter()
  		try
  		{
  			CrashDumpInfo dumpInfo = CrashReporter::GetCrashDumpInfo(dumpFilename);
@@ -1828,6 +1900,17 @@ index 218f7552..68fcd29f 100644
  			std::list<LogMessageLine> log = Logger::Get()->LoadLog(logFilename);
  
  			LogMessageLine line;
+@@ -50,6 +57,10 @@ bool ErrorWindow::CheckCrashReporter()
+ 	else
+ 	{
+ 		const auto reportsDirectory = fs::path(Directory::localAppData()) / "SurrealEngine/CrashReports";
++#if defined(FLIPENDO_SWITCH2)
++		if (!SwitchStartupLoggingEnabled())
++			return false;
++#endif
+ 		Directory::create(reportsDirectory.string());
+ 		CrashReporter::Init(reportsDirectory.string(), [](const std::string& logFilename) { Logger::Get()->SaveLog(logFilename); });
+ 		return false;
 
 diff --git a/SurrealEngine/Utils/File.cpp b/SurrealEngine/Utils/File.cpp
 index 3a709765..285a02b4 100644

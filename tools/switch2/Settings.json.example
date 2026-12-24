@@ -16,5 +16,6 @@
     "UseDebugLayer": false,
     "UseVSync": true
   },
-  "ShowFpsCounter": false
+  "ShowFpsCounter": false,
+  "EnableLogging": false
 }

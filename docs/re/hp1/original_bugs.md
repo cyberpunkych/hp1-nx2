@@ -22,6 +22,10 @@ HP2's bugs have their own list: [../hp2/original_bugs.md](../hp2/original_bugs.m
   wait `GetSoundDuration(dlgSound)`), so if the bug is real it is elsewhere: Galaxy's sound duration, cutscene command
   timing, or one line ending the next. Flipendo can't have it: `GetSoundDuration` is the decoded sample count over the
   sample rate (`USound::GetDuration`), independent of frame rate (read 2026-10-05).
+  HP1 MPEG clips are stored with zero padding after the last frame. minimp3's scan then
+  reports a short sample count, and `CheckSoundSamples` used to stop at that count, so
+  the last part of the line was never buffered. The loader now keeps frames through the
+  end of the MPEG stream.
 
 ### Lumos lesson platform
 

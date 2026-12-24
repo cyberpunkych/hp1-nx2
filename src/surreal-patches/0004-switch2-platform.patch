@@ -180,15 +180,16 @@ index 03ecfe9f..d6f0e411 100644
 
 diff --git a/SurrealWidgets/include/surrealwidgets/switch_startup_log.h b/SurrealWidgets/include/surrealwidgets/switch_startup_log.h
 new file mode 100644
-index 00000000..b569bc0e
+index 00000000..7e790c43
 --- /dev/null
 +++ b/SurrealWidgets/include/surrealwidgets/switch_startup_log.h
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,53 @@
 +#pragma once
 +
 +#if defined(FLIPENDO_SWITCH2)
 +
 +void SwitchStartupOpen();
++bool SwitchStartupLoggingEnabled();
 +void SwitchStartupLog(const char* fmt, ...);
 +void SwitchStartupBegin(const char* stage);
 +void SwitchStartupOk(const char* stage);
@@ -213,6 +214,7 @@ index 00000000..b569bc0e
 +#else
 +
 +inline void SwitchStartupOpen() {}
++inline bool SwitchStartupLoggingEnabled() { return true; }
 +inline void SwitchStartupLog(const char*, ...) {}
 +inline void SwitchStartupBegin(const char*) {}
 +inline void SwitchStartupOk(const char*) {}
@@ -1969,10 +1971,10 @@ index 00000000..572d80d4
 
 diff --git a/SurrealWidgets/src/window/switch/switch_startup_log.cpp b/SurrealWidgets/src/window/switch/switch_startup_log.cpp
 new file mode 100644
-index 00000000..78b432d7
+index 00000000..5ca3d5b2
 --- /dev/null
 +++ b/SurrealWidgets/src/window/switch/switch_startup_log.cpp
-@@ -0,0 +1,287 @@
+@@ -0,0 +1,342 @@
 +#include "surrealwidgets/switch_startup_log.h"
 +
 +#include <switch.h>
@@ -1992,9 +1994,11 @@ index 00000000..78b432d7
 +
 +static const char* const kLogDir = "sdmc:/switch/flipendo";
 +static const char* const kLogPath = "sdmc:/switch/flipendo/startup.log";
++static const char* const kSettingsPath = "sdmc:/switch/flipendo/SurrealEngine/Settings.json";
 +
 +static FILE* g_log = nullptr;
 +static int g_logFd = -1;
++static std::atomic<int> g_loggingEnabled{-1};
 +static std::mutex g_mutex;
 +static std::atomic<bool> g_watchdogRun{false};
 +static std::thread g_watchdog;
@@ -2010,8 +2014,61 @@ index 00000000..78b432d7
 +	mkdir(kLogDir, 0777);
 +}
 +
++static bool SettingsExplicitlyEnableLogging()
++{
++	FILE* file = fopen(kSettingsPath, "rb");
++	if (!file)
++		return false;
++	std::string text;
++	char buffer[512];
++	while (size_t got = fread(buffer, 1, sizeof(buffer), file))
++		text.append(buffer, got);
++	fclose(file);
++	size_t offset = 0;
++	if (text.size() >= 3 &&
++		static_cast<unsigned char>(text[0]) == 0xEF &&
++		static_cast<unsigned char>(text[1]) == 0xBB &&
++		static_cast<unsigned char>(text[2]) == 0xBF)
++	{
++		offset = 3;
++	}
++	const char* key = "\"EnableLogging\"";
++	size_t pos = text.find(key, offset);
++	if (pos == std::string::npos)
++		return false;
++	pos += std::strlen(key);
++	while (pos < text.size() && (text[pos] == ' ' || text[pos] == '\t' || text[pos] == '\r' || text[pos] == '\n'))
++		++pos;
++	if (pos >= text.size() || text[pos] != ':')
++		return false;
++	++pos;
++	while (pos < text.size() && (text[pos] == ' ' || text[pos] == '\t' || text[pos] == '\r' || text[pos] == '\n'))
++		++pos;
++	if (text.compare(pos, 4, "true") != 0)
++		return false;
++	if (pos + 4 < text.size())
++	{
++		char next = text[pos + 4];
++		if ((next >= 'A' && next <= 'Z') || (next >= 'a' && next <= 'z') || (next >= '0' && next <= '9') || next == '_')
++			return false;
++	}
++	return true;
++}
++
++bool SwitchStartupLoggingEnabled()
++{
++	int cached = g_loggingEnabled.load();
++	if (cached >= 0)
++		return cached == 1;
++	bool enabled = SettingsExplicitlyEnableLogging();
++	g_loggingEnabled.store(enabled ? 1 : 0);
++	return enabled;
++}
++
 +void SwitchStartupOpen()
 +{
++	if (!SwitchStartupLoggingEnabled())
++		return;
 +	std::lock_guard<std::mutex> lock(g_mutex);
 +	if (g_log)
 +		return;

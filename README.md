@@ -12,13 +12,13 @@ A GitHub release for this port should contain only:
 
 | File | Purpose |
 | --- | --- |
-| `Flipendo-Switch2.nro` | Playable homebrew binary. SHA-256 `50f59e5ffb3b6ca13d8a829c04785e9976ffda12888ff7cf80fbbc63843983ac` (26561839 bytes). Romfs inside the NRO holds original SurrealEngine UI resources (`SurrealEngine.pk3` and Noto fonts) and the copyright splash, not game data. |
+| `Flipendo-Switch2.nro` | Playable homebrew binary. SHA-256 `1f9d60e0a41e7318c257a6438989a632f22d5a241db804dc981e615026e0f2fc` (26549551 bytes). Romfs inside the NRO holds original SurrealEngine UI resources (`SurrealEngine.pk3` and Noto fonts) and the copyright splash, not game data. |
 | `SHA256SUMS` | Checksum of that NRO. |
 | `README.md` | These instructions. |
 
 Do not attach maps, packages, music, textures, movies, `HP.exe`, or a dumped game folder.
 
-This NRO keeps the write-through save writer, the spell-training particle restore, and the ZR-release hitch gate. On launch it shows an English copyright splash that names cyberpunkych and https://github.com/cyberpunkych/hp1-nx2. The splash stays until A is pressed and shows the prompt `Press A to continue`. That A starts the selected game. The homebrew icon is an original drawing of glasses, a lightning mark, a red stone, and an open book. Neither image uses purchased game art.
+This NRO keeps the write-through save writer, the spell-training particle restore, and the ZR-release hitch gate. Dialogue MPEG clips keep every frame through the last frame, so a line no longer drops its ending. On launch it shows an English copyright splash that names cyberpunkych and https://github.com/cyberpunkych/hp1-nx2. The splash stays until A is pressed and shows the prompt `Press A to continue`. That A starts the selected game. The homebrew icon is an original drawing of glasses, a lightning mark, a red stone, and an open book. Neither image uses purchased game art.
 
 The copyright splash source is `tools/switch2/release-art/copyright-splash.bmp`. The NRO icon source is `tools/switch2/release-art/nro-icon.jpg`. The splash is drawn from `src/surreal-patches/0004-switch2-platform.patch` (`SwitchBitmapPresenter` in `SurrealWidgets/src/window/switch/switch_bitmap_present.cpp`). The icon is embedded by `tools/switch2/docker-package-nro-inner.sh`.
 
@@ -74,13 +74,16 @@ A working example is in [`tools/switch2/Settings.json.example`](tools/switch2/Se
     "UseDebugLayer": false,
     "UseVSync": true
   },
-  "ShowFpsCounter": false
+  "ShowFpsCounter": false,
+  "EnableLogging": false
 }
 ```
 
 The Switch Folders tab cannot add a path. Leave `SearchList` empty, or omit `Settings.json`, and the NRO uses the HP folder above. A non-empty `SearchList` is used as written.
 
-If `Settings.json` is missing, the NRO creates it with `"ShowFpsCounter": false` and the default `SearchList`. The FPS counter and FPS graph stay hidden unless that field is `true`. A missing field is treated as `false`. A UTF-8 BOM on `Settings.json` is accepted, and `"ShowFpsCounter": true` is kept across launches.
+If `Settings.json` is missing, the NRO creates it with `"ShowFpsCounter": false`, `"EnableLogging": false`, and the default `SearchList`. The FPS counter and FPS graph stay hidden unless that field is `true`. A missing field is treated as `false`. A UTF-8 BOM on `Settings.json` is accepted, and `"ShowFpsCounter": true` is kept across launches.
+
+Log files stay off unless `Settings.json` has `"EnableLogging": true`. A missing `EnableLogging` field is treated as `false`. With the default, the NRO writes no `startup.log`, `SE-Log-LastRun.txt`, or crash log under `sdmc:/switch/flipendo/`. Settings and saves are unchanged.
 
 Chamber of Secrets (HP2, 2002) uses the same engine. This Switch 2 NRO was exercised on HP1.
 
@@ -99,7 +102,7 @@ Saves for the HP1 folder above are written under `sdmc:/switch/flipendo/games/HP
 
 ```sh
 sha256sum Flipendo-Switch2.nro
-# 50f59e5ffb3b6ca13d8a829c04785e9976ffda12888ff7cf80fbbc63843983ac
+# 1f9d60e0a41e7318c257a6438989a632f22d5a241db804dc981e615026e0f2fc
 ```
 
 Controls used on this port:
@@ -114,6 +117,8 @@ Controls used on this port:
 | Touch screen | Move the cursor and hold click |
 
 The FPS counter and FPS graph stay hidden by default. Set `"ShowFpsCounter": true` in `Settings.json` to show both. That value stays true after the next launch.
+
+Logging is off by default. Set `"EnableLogging": true` in `Settings.json` to write `startup.log` and `SE-Log-LastRun.txt`. Leave the field out, or set it to `false`, and the NRO writes no log files to the SD card.
 
 ## Build
 

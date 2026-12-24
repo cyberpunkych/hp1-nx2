@@ -43,7 +43,7 @@ index 5088612a..7011ea88 100644
  	actor->Tick(elapsed);
  
 diff --git a/SurrealEngine/Packages/Engine/Resources/USound.cpp b/SurrealEngine/Packages/Engine/Resources/USound.cpp
-index df526a71..6a58ecb3 100644
+index df526a71..93a54085 100644
 --- a/SurrealEngine/Packages/Engine/Resources/USound.cpp
 +++ b/SurrealEngine/Packages/Engine/Resources/USound.cpp
 @@ -2,6 +2,7 @@
@@ -123,7 +123,7 @@ index df526a71..6a58ecb3 100644
  }
  
  // Loads sound samples if they are not already loaded
-@@ -51,6 +96,11 @@ void USound::CheckSoundSamples()
+@@ -51,24 +96,43 @@ void USound::CheckSoundSamples()
  	{
  		source = AudioSource::CreateMp3(Data);
  	}
@@ -135,17 +135,30 @@ index df526a71..6a58ecb3 100644
  	else
  	{
  		Exception::Throw("Unsupported sound format: " + Format.ToString());
-@@ -58,7 +108,8 @@ void USound::CheckSoundSamples()
+ 	}
  
- 	#define ALIGN(x, a) ((x & ~(a-1)) + a)
- 	samples.resize(ALIGN(source->GetSamples(), 4));
+-	#define ALIGN(x, a) ((x & ~(a-1)) + a)
+-	samples.resize(ALIGN(source->GetSamples(), 4));
 -	samples.resize(ALIGN(source->ReadSamples(samples.data(), samples.size()), 4));
-+	// Keep exactly the samples read: ALIGN always adds 1-4 zeros, which a looping sound played as a gap at every wrap
-+	samples.resize(source->ReadSamples(samples.data(), samples.size()));
++	// minimp3's scanned length can stop before the clip ends. Keep reading until the decoder stops.
++	const size_t chunk = 4096;
++	for (;;)
++	{
++		size_t filled = samples.size();
++		samples.resize(filled + chunk);
++		size_t got = source->ReadSamples(samples.data() + filled, chunk);
++		samples.resize(filled + got);
++		if (got < chunk)
++			break;
++	}
  
  	frequency = source->GetFrequency();
- 	duration = samples.size() / (float)frequency;
-@@ -68,7 +119,12 @@ void USound::CheckSoundSamples()
+-	duration = samples.size() / (float)frequency;
+ 	channels = source->GetChannels();
++	int channelCount = channels > 0 ? channels : 1;
++	duration = (samples.size() / (float)channelCount) / (float)frequency;
+ 
+ 	loopInfo.Looped = source->bIsLooped;
  	loopInfo.LoopStart = source->loopStart;
  	loopInfo.LoopEnd = source->loopEnd;
  
@@ -159,6 +172,7 @@ index df526a71..6a58ecb3 100644
  }
  
  float USound::GetDuration()
+
 diff --git a/SurrealEngine/Packages/Engine/Resources/USound.h b/SurrealEngine/Packages/Engine/Resources/USound.h
 index c937674f..4db521f2 100644
 --- a/SurrealEngine/Packages/Engine/Resources/USound.h
